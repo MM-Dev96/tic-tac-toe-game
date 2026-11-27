@@ -2,6 +2,7 @@
 """Router for the tool/skill registry.
 
 Commands:
+  status                    show which tools are cloned into ./skills
   list                      show every entry and whether it is verified
   route "<task text>"       rank entries by keyword match for a task
   install <id> [--dry-run]  clone the entry's repo into ./skills/<name>
@@ -93,7 +94,18 @@ def cmd_manifest(_args):
     print("wrote ROUTER.md")
 
 
+def cmd_status(_args):
+    for s in load():
+        target = HERE / s["install"].split()[-1] if s["install"] else None
+        if target and target.exists():
+            docs = [d.name for d in (target / "SKILL.md", target / "README.md") if d.exists()]
+            print(f'{s["id"]:<24} installed  docs={docs or "none"}')
+        else:
+            print(f'{s["id"]:<24} missing')
+
+
 COMMANDS = {
+    "status": cmd_status,
     "list": cmd_list,
     "route": cmd_route,
     "install": cmd_install,
